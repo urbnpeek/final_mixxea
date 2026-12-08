@@ -76,8 +76,7 @@ const CODE_POSTS = [
     rev: 1,
   },
   {
-    // Draft until Fuad's written EXECUTE. Preview deployments force published
-    // via withCodePosts; production keeps this hidden as draft if merged early.
+    // Published on Fuad's written EXECUTE (8 Dec 2026).
     id: 'post-code-afterglow-by-fuad-vol-1',
     slug: 'afterglow-by-fuad-vol-1',
     previousSlugs: [],
@@ -89,9 +88,9 @@ const CODE_POSTS = [
     artistIds: [],
     artist: '',
     author: 'Mixxea Records',
-    date: '2026-11-10',
-    status: 'draft',
-    publishedAt: '2026-11-10T10:00:00.000Z', // intended Tue 10 Nov 2026, 12:00 EET; stays draft until EXECUTE
+    date: '2026-12-08',
+    status: 'published',
+    publishedAt: '2026-12-08T20:00:00.000Z',
     image: '/img/news/afterglow-by-fuad-vol-1.jpg',
     imageAlt: 'AFTERGLOW by FUAD Vol. 1',
     cover: {
@@ -109,8 +108,8 @@ const CODE_POSTS = [
     },
     relatedReleaseIds: [],
     createdAt: '2026-11-09T00:00:00.000Z',
-    updatedAt: '2026-11-10T07:59:00.000Z',
-    rev: 1,
+    updatedAt: '2026-12-08T20:00:00.000Z',
+    rev: 2,
   },
 ];
 
