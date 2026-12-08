@@ -17,6 +17,8 @@ function escapeHtml(value) {
 function safeHref(value) {
   const url = String(value || '').trim();
   if (/^https?:\/\//i.test(url)) return url;
+  // mailto: only for a plain address (optionally with a ?subject=...), never other schemes.
+  if (/^mailto:[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+(\?[^\s<>"]*)?$/i.test(url)) return url;
   if (url.startsWith('/') && !url.startsWith('//')) return url;
   return '';
 }
