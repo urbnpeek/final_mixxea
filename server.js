@@ -478,10 +478,21 @@ seoPageRoutes.forEach((fileName, routePath) => {
 
 // Approved-demo release details form (token link from the approval email).
 // No site chrome or analytics on this page so the token never leaves mixxea.com.
-app.get('/release/:token', (req, res) => {
+const releasePageLimiter = require('./src/lib/rateLimit').createRateLimiter({ windowMs: 60_000, max: 60 });
+app.get('/release/:token', releasePageLimiter, async (req, res) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
   res.set('Referrer-Policy', 'no-referrer');
-  sendHtml(res, 200, fs.readFileSync(path.join(__dirname, 'public', 'release.html'), 'utf8'), 'no-store');
+  // A link that is unknown, expired or no longer approved answers 404 (still the friendly
+  // "not valid" page, noindex). Only a live token gets 200.
+  let status = 404;
+  try {
+    const found = require('./src/lib/releaseLink').findDemoByToken(await require('./src/api/db').getRaw('demos'), req.params.token);
+    if (found.demo) status = 200;
+  } catch (e) {
+    console.error('[RELEASE] page lookup failed:', e.message);
+    status = 503;
+  }
+  sendHtml(res, status, fs.readFileSync(path.join(__dirname, 'public', 'release.html'), 'utf8'), 'no-store');
 });
 
 app.get('/portal', (req, res) => {
