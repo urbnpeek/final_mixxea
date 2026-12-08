@@ -11,7 +11,8 @@ const cors       = require('cors');
 const path       = require('path');
 const fs         = require('fs');
 const crypto     = require('crypto');
-const { requireAdmin } = require('./src/api/middleware');
+const { requireAdmin, resolveActor, isStaffActor } = require('./src/api/middleware');
+const { renderAdminLogin, ADMIN_TITLE } = require('./src/render/adminLogin');
 const { router: seoRouter, generateSitemap } = require('./src/api/seo');
 const db = require('./src/api/db');
 const pages = require('./src/render/publicPages');
@@ -75,6 +76,9 @@ const cspDirectives = {
     'https://pagead2.googlesyndication.com',
     'https://www.googleadservices.com',
     'https://googleads.g.doubleclick.net',
+    // /release/<token>: browser uploads go straight to Vercel Blob
+    'https://vercel.com',
+    'https://*.blob.vercel-storage.com',
   ],
   frameSrc: [
     'https://open.spotify.com',
@@ -284,12 +288,27 @@ app.get('/index.html', (req, res) => {
   res.redirect(301, '/');
 });
 
-app.get('/admin', (req, res) => {
+// /admin: the panel markup (forms, staff fields, scripts) is only sent to a verified staff login.
+// Everyone else gets a standalone login page with no panel HTML. The API routes stay guarded by
+// requireAdmin/requireStaff as before; this closes the public HTML exposure (SIA P3, 9 Nov).
+app.get('/admin', async (req, res) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  res.set('Vary', 'Cookie');
+  let actor = null;
+  try {
+    actor = await resolveActor(req);
+  } catch (e) {
+    actor = null;
+  }
+  if (!isStaffActor(actor)) {
+    sendHtml(res, 200, renderAdminLogin(), 'private, no-store');
+    return;
+  }
   const file = path.join(__dirname, 'public', 'index.html');
   const html = fs.readFileSync(file, 'utf8')
+    .replace(/<title>[^<]*<\/title>/i, `<title>${ADMIN_TITLE}</title>`)
     .replace(/<meta name="robots"[^>]*>/i, '<meta name="robots" content="noindex, nofollow">');
-  res.set('X-Robots-Tag', 'noindex, nofollow');
-  sendHtml(res, 200, html, 'no-store');
+  sendHtml(res, 200, html, 'private, no-store');
 });
 
 // JS files: never cache so updates deploy immediately
@@ -322,6 +341,7 @@ app.use('/api/auth',         require('./src/api/auth'));
 app.use('/api/releases',     require('./src/api/releases'));
 app.use('/api/artists',      require('./src/api/artists'));
 app.use('/api/demos',        require('./src/api/demos'));
+app.use('/api/release',      require('./src/api/release'));
 app.use('/api/bookings',     require('./src/api/bookings'));
 app.use('/api/newsletter',   require('./src/api/newsletter'));
 app.use('/api/contact',      require('./src/api/contact'));
@@ -470,6 +490,25 @@ seoPageRoutes.forEach((fileName, routePath) => {
     const html = pages.applyChrome(fs.readFileSync(path.join(__dirname, 'public', fileName), 'utf8'), routePath);
     sendHtml(res, 200, html);
   });
+});
+
+// Approved-demo release details form (token link from the approval email).
+// No site chrome or analytics on this page so the token never leaves mixxea.com.
+const releasePageLimiter = require('./src/lib/rateLimit').createRateLimiter({ windowMs: 60_000, max: 60 });
+app.get('/release/:token', releasePageLimiter, async (req, res) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  res.set('Referrer-Policy', 'no-referrer');
+  // A link that is unknown, expired or no longer approved answers 404 (still the friendly
+  // "not valid" page, noindex). Only a live token gets 200.
+  let status = 404;
+  try {
+    const found = require('./src/lib/releaseLink').findDemoByToken(await require('./src/api/db').getRaw('demos'), req.params.token);
+    if (found.demo) status = 200;
+  } catch (e) {
+    console.error('[RELEASE] page lookup failed:', e.message);
+    status = 503;
+  }
+  sendHtml(res, status, fs.readFileSync(path.join(__dirname, 'public', 'release.html'), 'utf8'), 'no-store');
 });
 
 app.get('/portal', (req, res) => {
