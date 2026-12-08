@@ -151,6 +151,10 @@ const goodBody = () => ({
     all[0].release = { ...all[0].release, tokenHash: issued.tokenHash, expiresAt: issued.expiresAt };
     await db.set('demos', all);
 
+    const bogusPage = await request(port, 'GET', '/release/' + link.createReleaseLink().token);
+    assert(bogusPage.status === 404 && /noindex/.test(bogusPage.headers['x-robots-tag']) && bogusPage.body.includes('Release details'), 'unknown token page is a real 404, still the friendly noindex page');
+    const malformedPage = await request(port, 'GET', '/release/not-a-token');
+    assert(malformedPage.status === 404 && /noindex/.test(malformedPage.headers['x-robots-tag']), 'malformed token page 404');
     const page = await request(port, 'GET', '/release/' + issued.token);
     assert(page.status === 200 && /noindex/.test(page.headers['x-robots-tag']) && page.headers['referrer-policy'] === 'no-referrer', 'page noindex + no-referrer');
     assert(!/googletagmanager|fbevents/.test(page.body), 'no analytics on token page');
@@ -178,12 +182,16 @@ const goodBody = () => ({
     await db.set('demos', exp);
     const gone = await request(port, 'GET', '/api/release/' + issued.token);
     assert(gone.status === 410 && gone.json.code === 'expired', 'expired link 410');
+    const gonePage = await request(port, 'GET', '/release/' + issued.token);
+    assert(gonePage.status === 404 && /noindex/.test(gonePage.headers['x-robots-tag']), 'expired link page is a real 404');
 
     // resend issues a new link and kills the old one
     const resend = await request(port, 'POST', '/api/demos/d-1/release-link', { body: {}, cookie });
     assert(resend.status === 200 && resend.json.demo.release.progress.linkSentCount === 2, resend.body);
     const old = await request(port, 'GET', '/api/release/' + issued.token);
     assert(old.status === 404, 'old token no longer works');
+    const oldPage = await request(port, 'GET', '/release/' + issued.token);
+    assert(oldPage.status === 404, 'replaced token page 404');
 
     const file = await request(port, 'GET', '/api/demos/d-1/release-file/wav');
     assert(file.status === 401, 'file download needs sign-in');
