@@ -925,7 +925,11 @@ function renderNewsArticle(article, options = {}) {
   };
   const heroSrc = publicImage(coverUrl(article, false) || article.image);
   const accentClass = categoryAccent(article.category);
-  const figure = heroSrc
+  // hideHero: posts with no commissioned hero show no in-post image or NEWS placeholder
+  // (the default OG image is still used for og:image / BlogPosting.image).
+  const figure = article.hideHero
+    ? ''
+    : heroSrc
     ? `<figure><img class="article-hero" src="${esc(heroSrc)}" alt="${esc(article.imageAlt || cover.alt || title)}"${dims} fetchpriority="high">${article.imageCaption ? `<figcaption class="small">${esc(article.imageCaption)}</figcaption>` : ''}</figure>`
     : `<figure><div class="ph article-hero" role="img" aria-label="${esc(title)}"><span class="meta ${accentClass}">${esc(category)}</span><b>NEWS</b></div></figure>`;
   const words = plain.split(/\s+/).filter(Boolean).length;

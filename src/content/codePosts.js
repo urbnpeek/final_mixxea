@@ -39,6 +39,34 @@ Bookings, holds and management inquiries go through the agency, not the demo for
 
 [**Submit a demo →**](https://www.mixxea.com/submit-demo)`;
 
+const WHO_TO_CONTACT_BODY = `Mixxea works on two fronts. Mixxea Records is the electronic music label, and the agency side looks after artist bookings and artist management. Each kind of request has its own inbox or form, so it lands with the right people the first time.
+
+## Sending music to the label
+
+Producers send demos through the form at [mixxea.com/submit-demo](https://www.mixxea.com/submit-demo). Add a private download link from WeTransfer, Dropbox or Google Drive; the form does not accept file uploads. For what A&R listens for and what happens after you submit, read [Demo submissions are open](/news/mixxea-records-demo-submissions-open). Questions about a submission go to [ar@mixxea.com](mailto:ar@mixxea.com).
+
+A demo is a first listen, not a release offer.
+
+## Booking an artist
+
+Promoters, venues and event teams email [booking@mixxea.com](mailto:booking@mixxea.com). Holds and management questions go to the same address, not to the demo form.
+
+A good first message names the date, city and venue, plus your offer details. You can also start from the [artist roster](/electronic-music-artists): each artist profile has a Book this artist button that opens an enquiry with that artist already selected.
+
+To see how the agency works, visit [Booking agency](/booking-agency) and [Artist management](/artist-management).
+
+## Press and media
+
+Journalists, editors and media teams write to [press@mixxea.com](mailto:press@mixxea.com).
+
+## General label enquiries
+
+For anything else about Mixxea Records, write to [info@mixxea.com](mailto:info@mixxea.com).
+
+## Listening and following
+
+New and catalogue music sits on the [Releases](/releases) page. Mixxea Records is also on Beatport, Spotify, SoundCloud and YouTube; the links are in the site footer. Label and agency updates appear here in [News](/news).`;
+
 const CODE_POSTS = [
   {
     id: 'post-code-mixxea-records-demo-submissions-open',
@@ -110,6 +138,38 @@ const CODE_POSTS = [
     createdAt: '2026-11-09T00:00:00.000Z',
     updatedAt: '2026-12-08T20:00:00.000Z',
     rev: 2,
+  },
+  {
+    // MX-NEWS-EVG-01. Copy: SEO Desk FINAL 8 Dec 2026
+    // (/workspace/seo-aeo-desk/copy/2026-12-08-mixxea-news-who-to-contact-at-mixxea-final.md).
+    // Date = actual publish day. Set to 2026-12-08 for the draft; UPDATE date, publishedAt and
+    // updatedAt to the merge day if it goes live later. The FAQ section and FAQPage are left off
+    // (SIA to decide). No hero image; default OG image.
+    id: 'post-code-who-to-contact-at-mixxea',
+    slug: 'who-to-contact-at-mixxea',
+    previousSlugs: [],
+    title: 'Demos, bookings and press: who to contact at Mixxea',
+    excerpt: '',
+    body: WHO_TO_CONTACT_BODY,
+    category: 'label',
+    tags: ['contact', 'demos', 'bookings', 'press', 'Mixxea Records'],
+    artistIds: [],
+    artist: '',
+    author: 'Mixxea Records',
+    date: '2026-12-09',
+    status: 'published',
+    publishedAt: '2026-12-09T00:00:00.000Z',
+    hideHero: true,
+    ogImage: 'https://www.mixxea.com/og/mixxea-og-r2.jpg',
+    seo: {
+      ogImage: 'https://www.mixxea.com/og/mixxea-og-r2.jpg',
+      title: 'Demos, Bookings, Press: Who to Contact at Mixxea',
+      description: 'Sending a demo, booking an artist or writing about Mixxea? Here is where each request goes: the demo form, booking@mixxea.com or press@mixxea.com.',
+    },
+    relatedReleaseIds: [],
+    createdAt: '2026-12-08T00:00:00.000Z',
+    updatedAt: '2026-12-09T00:00:00.000Z',
+    rev: 1,
   },
 ];
 
