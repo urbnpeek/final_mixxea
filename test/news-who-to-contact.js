@@ -64,7 +64,7 @@ const URL = 'https://www.mixxea.com/news/who-to-contact-at-mixxea';
     assert.ok(post, 'BlogPosting');
     assert.strictEqual(post.headline, 'Demos, bookings and press: who to contact at Mixxea');
     assert.strictEqual(post.image, 'https://www.mixxea.com/og/mixxea-og-r2.jpg');
-    assert.strictEqual(post.datePublished, '2026-12-08');
+    assert.strictEqual(post.datePublished, '2026-12-09');
     assert.strictEqual(post.articleSection, 'Label');
     assert.strictEqual(post.keywords, 'contact, demos, bookings, press, Mixxea Records');
     const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList');
