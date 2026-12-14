@@ -79,10 +79,10 @@ const ILONA_NEWS_POST = {
   artistIds: [],
   artist: 'Ilona Maras',
   author: 'Mixxea Team',
-  // Draft date for staging. Set date, publishedAt and updatedAt to the real publish day at go-live.
+  // Post date: 14 Dec 2026. Status stays 'draft' (and ILONA_LIVE false) until go-live.
   date: '2026-12-14',
   status: 'draft',
-  publishedAt: '',
+  publishedAt: '2026-12-14T00:00:00.000Z',
   image: '/img/news/ilona-maras-16x9.jpg',
   imageAlt: 'Ilona Maras',
   cover: {
