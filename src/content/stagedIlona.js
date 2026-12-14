@@ -23,9 +23,11 @@ function showStaged(env = process.env) {
   return ILONA_LIVE || isPreview(env);
 }
 
+// Bio aligned with the final captions (BEA, ILONA_FINAL_CAPTIONS_2026-12-14.md):
+// "Montenegrin roots" (not "Montenegrin-born"), "Resident DJ at Hive", no "15+ years".
 const ILONA_BIO = [
-  'Ilona Maras is a Zurich-based techno DJ and producer. Born in Montenegro, she plays raw, peak-time techno with acid and Eastern melodic touches, and is a resident DJ at Hive Club Zurich.',
-  'Her productions have appeared on labels including Get Physical, Filth on Acid, We Are The Brave, Volta, Reload and MJA the Vision, among them 2025 EPs on We Are The Brave and Volta. She has performed at events such as Street Parade Zurich and We Love Techno Switzerland.',
+  'Ilona Maras is a Zurich-based techno DJ and producer with Montenegrin roots. She plays raw, peak-time techno with acid and Eastern melodies, and is a Resident DJ at Hive, with releases on Get Physical, Filth on Acid, We Are The Brave, Volta and MJA the Vision.',
+  'She has performed at events such as Street Parade Zurich and We Love Techno Switzerland.',
 ].join('\n\n');
 
 const ILONA_ARTIST = {
@@ -50,16 +52,17 @@ const ILONA_ARTIST = {
 };
 
 // Press blurb from ILONA_ANNOUNCEMENT.md (Jack, 9 Dec 2026), laid out like the
-// Wally Lopez roster post. The blurb's closing "request availability" line is
+// Wally Lopez roster post and aligned with the final captions (BEA,
+// ILONA_FINAL_CAPTIONS_2026-12-14.md): "Montenegrin roots" instead of "Born in
+// Montenegro", "Resident DJ at Hive" instead of "Hive Club Zurich", the
+// "more than 15 years" paragraph removed, booking only. The blurb's closing
+// "request availability" line is
 // replaced by the Wally-style booking line with the public booking CTA.
-const ILONA_NEWS_BODY = `FreqVault, the booking brand of Mixxea Records, has signed Zurich-based techno DJ and producer Ilona Maras for international bookings.
+const ILONA_NEWS_BODY = `FreqVault, the booking brand of Mixxea Records, now handles international bookings for Zurich-based techno DJ and producer Ilona Maras.
 
-Born in Montenegro and now based in Switzerland, Ilona plays raw, peak-time techno with acid and Eastern melodic touches, and is resident at Hive Club Zurich.
+With Montenegrin roots, Ilona plays raw, peak-time techno with acid and Eastern melodies, and is a Resident DJ at Hive.
 
-Her productions have appeared on Get Physical, Filth on Acid, We Are The Brave, Volta, Reload and MJA the Vision, including 2025 EPs on We Are The Brave and Volta. She has performed at events such as Street Parade Zurich and We Love Techno Switzerland.
-
-FreqVault is a new brand run by a team with more than 15 years in the music industry.
-
+Her releases include Get Physical, Filth on Acid, We Are The Brave, Volta and MJA the Vision. She has performed at events such as Street Parade Zurich and We Love Techno Switzerland.
 Event promoters, festivals, clubs, and private event organizers can now submit booking inquiries through our agency.
 
 For bookings and availability, please contact [booking@mixxea.com](mailto:booking@mixxea.com).`;

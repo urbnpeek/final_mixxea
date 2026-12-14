@@ -38,6 +38,16 @@ async function main() {
     assert.ok(!bad.test(text), 'forbidden wording ' + bad);
   }
   assert.ok(staged.ILONA_NEWS_BODY.includes('mailto:booking@mixxea.com'), 'booking CTA');
+  // Aligned with ILONA_FINAL_CAPTIONS_2026-12-14.md
+  for (const bad of [/Montenegrin-born/i, /Born in Montenegro/i, /15\+? ?years/i, /Hive Club/i, /Reload/]) {
+    assert.ok(!bad.test(text), 'caption rule ' + bad);
+  }
+  assert.ok(/Montenegrin roots/.test(staged.ILONA_ARTIST.bio) && /Montenegrin roots/.test(staged.ILONA_NEWS_BODY), 'Montenegrin roots');
+  assert.ok(/Resident DJ at Hive/.test(staged.ILONA_ARTIST.bio) && /Resident DJ at Hive/.test(staged.ILONA_NEWS_BODY), 'Resident DJ at Hive');
+  assert.strictEqual(staged.ILONA_NEWS_POST.date, '2026-12-14', 'post date');
+  assert.strictEqual(staged.ILONA_NEWS_POST.publishedAt, '2026-12-14T00:00:00.000Z', 'publishedAt');
+  assert.strictEqual(staged.ILONA_NEWS_POST.updatedAt, '2026-12-14T00:00:00.000Z', 'updatedAt');
+  assert.strictEqual(staged.ILONA_NEWS_POST.status, 'draft', 'post stays draft');
 
   let checks = 0;
   const ok = (c, m) => { assert.ok(c, m); checks++; };
@@ -76,6 +86,10 @@ async function main() {
       ok(p.status === 200, 'preview post 200');
       ok(p.text.includes('Ilona Maras Joins the Mixxea Artist Roster'), 'preview post title');
       ok(p.text.includes('mailto:booking@mixxea.com'), 'preview post CTA');
+      ok(a.text.includes('with Montenegrin roots') && a.text.includes('Resident DJ at Hive'), 'preview artist copy');
+      ok(p.text.includes('now handles international bookings') && p.text.includes('Montenegrin roots') && p.text.includes('Resident DJ at Hive'), 'preview post copy');
+      ok(!/Born in Montenegro|15 years|Hive Club/i.test(a.text + p.text), 'preview copy rules');
+      ok(p.text.includes('14 Dec 2026'), 'preview post date 14 Dec 2026');
       ok((await get(port, '/news')).text.includes('ilona-maras-joins'), 'preview /news lists post');
       ok(/ilona/i.test((await get(port, '/electronic-music-artists')).text), 'preview roster lists Ilona');
       for (const img of ['/img/roster/ilona-maras.webp', '/img/roster/ilona-maras-400.webp', '/img/news/ilona-maras-16x9.webp', '/img/news/ilona-maras-16x9.jpg']) {
