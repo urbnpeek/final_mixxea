@@ -180,6 +180,10 @@ function withCodePosts(news) {
     if (list.some((item) => item && (item.slug === post.slug || item.id === post.id))) continue;
     list.push(preview ? { ...post, status: 'published', publishedAt: '2026-10-28T00:00:00.000Z' } : { ...post });
   }
+  for (const post of require('./stagedIlona').stagedCodePosts()) {
+    if (list.some((item) => item && (item.slug === post.slug || item.id === post.id))) continue;
+    list.push(post);
+  }
   return list;
 }
 
