@@ -168,7 +168,12 @@ async function get(collection) {
   if (collection === 'news') data = require('../content/codePosts').withCodePosts(data);
   if (!FIXUP_COLLECTIONS.has(collection)) return data;
   const { transformCollection } = require('../lib/redesignData');
-  return transformCollection(collection, data);
+  const fixed = transformCollection(collection, data);
+  // Staged artists (Ilona Maras) are added after the catalogue fix-ups, which
+  // mark every artist outside ROSTER_PROFILES as not bookable. Preview only
+  // until go-live; see src/content/stagedIlona.js.
+  if (collection === 'artists') return require('../content/stagedIlona').withStagedArtists(fixed);
+  return fixed;
 }
 
 async function set(collection, data) {
