@@ -89,8 +89,8 @@ const ILONA_NEWS_POST = {
     url: '/img/news/ilona-maras-16x9.webp',
     thumbUrl: '',
     alt: 'Ilona Maras',
-    w: 1000,
-    h: 562,
+    w: 1600,
+    h: 900,
   },
   seo: {
     title: 'Ilona Maras Joins the Mixxea Artist Roster | Mixxea Records',
