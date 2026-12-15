@@ -1,19 +1,15 @@
 /**
  * Staged content for Ilona Maras (artist profile + roster news post).
  *
- * STAGED, NOT LIVE. Both records live in code only; nothing is written to
- * Redis or Blob. They are shown only on Vercel preview deployments
- * (VERCEL_ENV === 'preview'). On production, and anywhere else, the artist is
- * not added and the news post stays status 'draft', so both answer 404 and
- * stay out of /news, the roster and the sitemap.
+ * LIVE since Fuad's written EXECUTE (15 Dec 2026, 17:41 EET). Both records
+ * live in code only; nothing is written to Redis or Blob.
  *
- * Go-live (needs Fuad's written EXECUTE): set ILONA_LIVE = true below (artist
- * becomes visible everywhere) and change the post's status to 'published'
- * with the publish day in date / publishedAt / updatedAt. Or do it by hand in
- * the admin, which writes to Redis instead.
+ * ILONA_LIVE = true shows the artist everywhere and the post is 'published'
+ * (dated 15 Dec 2026). Rollback: set ILONA_LIVE = false and the post status
+ * back to 'draft' (hides both on production), or revert the merge.
  */
 
-const ILONA_LIVE = false;
+const ILONA_LIVE = true;
 
 function isPreview(env = process.env) {
   return env.VERCEL_ENV === 'preview';
@@ -79,9 +75,9 @@ const ILONA_NEWS_POST = {
   artistIds: [],
   artist: 'Ilona Maras',
   author: 'Mixxea Team',
-  // Post date: 15 Dec 2026. Status stays 'draft' (and ILONA_LIVE false) until go-live.
+  // Post date: 15 Dec 2026. Published on Fuad's EXECUTE (15 Dec 2026, 17:41 EET).
   date: '2026-12-15',
-  status: 'draft',
+  status: 'published',
   publishedAt: '2026-12-15T00:00:00.000Z',
   image: '/img/news/ilona-maras-16x9.jpg',
   imageAlt: 'Ilona Maras',

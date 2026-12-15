@@ -1,7 +1,6 @@
 /**
- * Staged Ilona Maras content: visible on preview deployments only, hidden on
- * production (and anywhere VERCEL_ENV is not 'preview') until go-live.
- * DB_MODE=memory, no Redis, no Blob.
+ * Ilona Maras content: live since Fuad's EXECUTE (15 Dec 2026). Visible on
+ * production, preview and local runs. DB_MODE=memory, no Redis, no Blob.
  */
 const { spawn } = require('child_process');
 const path = require('path');
@@ -32,7 +31,7 @@ async function get(port, p) {
 
 async function main() {
   const staged = require('../src/content/stagedIlona');
-  assert.strictEqual(staged.ILONA_LIVE, false, 'ILONA_LIVE must stay false until Fuad EXECUTE');
+  assert.strictEqual(staged.ILONA_LIVE, true, 'ILONA_LIVE true after Fuad EXECUTE 15 Dec 2026');
   const text = staged.ILONA_NEWS_BODY + ' ' + staged.ILONA_ARTIST.bio + ' ' + staged.ILONA_ARTIST.description;
   for (const bad of [/manage/i, /exclusiv/i, /represent/i, /licen[cs]/i, /collecting societ/i, /PRO\b/, /UCMR|UPFR/]) {
     assert.ok(!bad.test(text), 'forbidden wording ' + bad);
@@ -47,53 +46,42 @@ async function main() {
   assert.strictEqual(staged.ILONA_NEWS_POST.date, '2026-12-15', 'post date');
   assert.strictEqual(staged.ILONA_NEWS_POST.publishedAt, '2026-12-15T00:00:00.000Z', 'publishedAt');
   assert.strictEqual(staged.ILONA_NEWS_POST.updatedAt, '2026-12-15T00:00:00.000Z', 'updatedAt');
-  assert.strictEqual(staged.ILONA_NEWS_POST.status, 'draft', 'post stays draft');
+  assert.strictEqual(staged.ILONA_NEWS_POST.status, 'published', 'post published');
 
   let checks = 0;
   const ok = (c, m) => { assert.ok(c, m); checks++; };
 
-  // Production-like (no VERCEL_ENV) and explicit production: hidden.
-  for (const [port, envName] of [[3911, ''], [3912, 'production']]) {
+  // Live everywhere: local (no VERCEL_ENV), production and preview.
+  for (const [port, envName] of [[3911, ''], [3912, 'production'], [3913, 'preview']]) {
+    const label = envName || 'local';
     const srv = await start(port, envName);
     try {
-      ok((await get(port, ARTIST)).status === 404, envName + ' artist hidden');
-      ok((await get(port, POST)).status === 404, envName + ' post hidden');
-      const news = await get(port, '/news');
-      ok(!news.text.includes('ilona-maras'), envName + ' /news lists no Ilona');
-      const roster = await get(port, '/electronic-music-artists');
-      ok(!/ilona/i.test(roster.text), envName + ' roster lists no Ilona');
-      const home = await get(port, '/');
-      ok(!/ilona/i.test(home.text), envName + ' home lists no Ilona');
-      const map = await get(port, '/sitemap.xml');
-      ok(!/ilona/i.test(map.text), envName + ' sitemap lists no Ilona');
-      ok((await get(port, '/api/news')).text.indexOf('ilona-maras') === -1, envName + ' api news no Ilona');
-      ok((await get(port, '/artists/wally-lopez')).status === 200, envName + ' wally still 200');
-    } finally { srv.kill(); }
-  }
-
-  // Preview: visible.
-  {
-    const port = 3913;
-    const srv = await start(port, 'preview');
-    try {
       const a = await get(port, ARTIST);
-      ok(a.status === 200, 'preview artist 200');
-      ok(a.text.includes('Ilona Maras') && a.text.includes('Zurich, CH') && a.text.includes('Peak-time / Raw Techno'), 'preview artist facts');
-      ok(a.text.includes('/img/roster/ilona-maras.webp'), 'preview artist photo');
-      ok(a.text.includes('https://instagram.com/ilonamaras') && a.text.includes('https://soundcloud.com/ilonamaras'), 'preview artist links');
-      ok(a.text.includes('Book this artist'), 'preview artist bookable');
+      ok(a.status === 200, label + ' artist 200');
+      ok(a.text.includes('Ilona Maras') && a.text.includes('Zurich, CH') && a.text.includes('Peak-time / Raw Techno'), label + ' artist facts');
+      ok(a.text.includes('/img/roster/ilona-maras.webp'), label + ' artist photo');
+      ok(a.text.includes('https://instagram.com/ilonamaras') && a.text.includes('https://soundcloud.com/ilonamaras'), label + ' artist links');
+      ok(a.text.includes('Book this artist'), label + ' artist bookable');
       const p = await get(port, POST);
-      ok(p.status === 200, 'preview post 200');
-      ok(p.text.includes('Ilona Maras Joins the Mixxea Artist Roster'), 'preview post title');
-      ok(p.text.includes('mailto:booking@mixxea.com'), 'preview post CTA');
-      ok(a.text.includes('with Montenegrin roots') && a.text.includes('Resident DJ at Hive'), 'preview artist copy');
-      ok(p.text.includes('now handles international bookings') && p.text.includes('Montenegrin roots') && p.text.includes('Resident DJ at Hive'), 'preview post copy');
-      ok(!/Born in Montenegro|15 years|Hive Club/i.test(a.text + p.text), 'preview copy rules');
-      ok(p.text.includes('15 Dec 2026') && !p.text.includes('14 Dec 2026'), 'preview post date 15 Dec 2026');
-      ok((await get(port, '/news')).text.includes('ilona-maras-joins'), 'preview /news lists post');
-      ok(/ilona/i.test((await get(port, '/electronic-music-artists')).text), 'preview roster lists Ilona');
+      ok(p.status === 200, label + ' post 200');
+      ok(p.text.includes('Ilona Maras Joins the Mixxea Artist Roster'), label + ' post title');
+      ok(p.text.includes('mailto:booking@mixxea.com'), label + ' post CTA');
+      ok(a.text.includes('with Montenegrin roots') && a.text.includes('Resident DJ at Hive'), label + ' artist copy');
+      ok(p.text.includes('now handles international bookings') && p.text.includes('Montenegrin roots') && p.text.includes('Resident DJ at Hive'), label + ' post copy');
+      ok(!/Born in Montenegro|15 years|Hive Club/i.test(a.text + p.text), label + ' copy rules');
+      ok(p.text.includes('15 Dec 2026') && !p.text.includes('14 Dec 2026'), label + ' post date 15 Dec 2026');
+      ok(p.text.includes('"datePublished":"2026-12-15"'), label + ' datePublished 2026-12-15');
+      ok((await get(port, '/news')).text.includes('ilona-maras-joins'), label + ' /news lists post');
+      ok(/ilona/i.test((await get(port, '/electronic-music-artists')).text), label + ' roster lists Ilona');
+      ok(/ilona/i.test((await get(port, '/booking-agency')).text), label + ' booking lists Ilona');
+      ok(/ilona/i.test((await get(port, '/')).text), label + ' home lists Ilona');
+      const map = (await get(port, '/sitemap.xml')).text;
+      ok(map.includes('/artists/ilona-maras') && map.includes('/news/ilona-maras-joins-the-mixxea-artist-roster'), label + ' sitemap lists Ilona');
       for (const img of ['/img/roster/ilona-maras.webp', '/img/roster/ilona-maras-400.webp', '/img/news/ilona-maras-16x9.webp', '/img/news/ilona-maras-16x9.jpg']) {
-        ok((await get(port, img)).status === 200, 'image ' + img);
+        ok((await get(port, img)).status === 200, label + ' image ' + img);
+      }
+      for (const other of ['/artists/wally-lopez', '/artists/david-hopperman', '/artists/eddie-bitar']) {
+        ok((await get(port, other)).status === 200, label + ' ' + other + ' still 200');
       }
     } finally { srv.kill(); }
   }
