@@ -79,10 +79,10 @@ const ILONA_NEWS_POST = {
   artistIds: [],
   artist: 'Ilona Maras',
   author: 'Mixxea Team',
-  // Post date: 14 Dec 2026. Status stays 'draft' (and ILONA_LIVE false) until go-live.
-  date: '2026-12-14',
+  // Post date: 15 Dec 2026. Status stays 'draft' (and ILONA_LIVE false) until go-live.
+  date: '2026-12-15',
   status: 'draft',
-  publishedAt: '2026-12-14T00:00:00.000Z',
+  publishedAt: '2026-12-15T00:00:00.000Z',
   image: '/img/news/ilona-maras-16x9.jpg',
   imageAlt: 'Ilona Maras',
   cover: {
@@ -98,7 +98,7 @@ const ILONA_NEWS_POST = {
   },
   relatedReleaseIds: [],
   createdAt: '2026-12-14T00:00:00.000Z',
-  updatedAt: '2026-12-14T00:00:00.000Z',
+  updatedAt: '2026-12-15T00:00:00.000Z',
   rev: 1,
 };
 
