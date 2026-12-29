@@ -630,6 +630,9 @@ function seoFooter() {
 function applyChrome(html, currentPath) {
   let out = stripTrackers(html);
   out = out.replace(/<link[^>]+fonts\.googleapis\.com\/css2\?[^>]*>/gi, '');
+  if (!out.includes('business-profile-verification')) {
+    out = out.replace(/<\/head>/i, '<meta name="business-profile-verification" content="RU7ycg4d6IdETAOXPoURhOu61Maqkuozc5lGIm7fpmA">\n</head>');
+  }
   if (!out.includes('/css/site.css')) {
     out = out.replace(/<\/head>/i, '<link rel="stylesheet" href="/css/site.css">\n<script>document.documentElement.classList.add("js")</script>\n</head>');
   }
@@ -682,6 +685,7 @@ ${extraHead || ''}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${robots || 'index,follow'}">
+<meta name="business-profile-verification" content="RU7ycg4d6IdETAOXPoURhOu61Maqkuozc5lGIm7fpmA">
 ${canonicalTag}
 <meta property="og:type" content="${esc(ogType || 'website')}">
 <meta property="og:site_name" content="Mixxea Records">
